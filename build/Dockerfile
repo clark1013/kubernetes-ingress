@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-FROM golang:1.24-alpine AS builder
+FROM golang:1.25-alpine AS builder
 
 RUN apk --no-cache add git openssh
 
@@ -73,7 +73,13 @@ RUN apk --no-cache add socat openssl util-linux htop tzdata curl libcap && \
     if apk info -e brotli-libs >/dev/null 2>&1; then \
         echo "brotli-libs is still installed" >&2; \
         exit 1; \
-    fi
+    fi && \
+# haproxytech/haproxy-alpine:3.1 is built on Alpine 3.20, which is EOL and has
+# no fixed pcre2/sqlite-libs; take those two from Alpine 3.24. The version
+# constraints make the build fail if the fixed versions cannot be installed.
+    apk add --no-cache \
+        --repository=https://dl-cdn.alpinelinux.org/alpine/v3.24/main \
+        "pcre2>=10.48-r0" "sqlite-libs>=3.54.1-r0"
 
 COPY --from=builder /src/fs/haproxy-ingress-controller .
 
