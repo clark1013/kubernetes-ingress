@@ -1,50 +1,138 @@
-linters-settings:
-  govet:
-    shadow: true
-  gocyclo:
-    min-complexity: 42
-  cyclop:
-    max-complexity: 42
-  dupl:
-    threshold: 200
-  revive:
-    rules:
-    - name: var-naming
-      severity: warning
-      disabled: true
+version: "2"
+
+# Same linter set as the v1 config (enable-all minus its disables, as of
+# golangci-lint v1.64.5); gosimple and stylecheck are part of staticcheck in
+# v2, gofmt/gofumpt/goimports are formatters. Listed explicitly so linters
+# added since v1.64.5 stay off.
 linters:
-  enable-all: true
+  default: none
+  enable:
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - canonicalheader
+    - containedctx
+    - contextcheck
+    - copyloopvar
+    - cyclop
+    - decorder
+    - dogsled
+    - dupword
+    - durationcheck
+    - errcheck
+    - errchkjson
+    - errname
+    - errorlint
+    - exptostd
+    - fatcontext
+    - forbidigo
+    - ginkgolinter
+    - gocheckcompilerdirectives
+    - gochecknoinits
+    - gochecksumtype
+    - gocritic
+    - godox
+    - goheader
+    - gomoddirectives
+    - gomodguard
+    - goprintffuncname
+    - gosec
+    - gosmopolitan
+    - govet
+    - grouper
+    - iface
+    - importas
+    - ineffassign
+    - interfacebloat
+    - intrange
+    - loggercheck
+    - maintidx
+    - makezero
+    - mirror
+    - misspell
+    - musttag
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - nolintlint
+    - nosprintfhostport
+    - perfsprint
+    - promlinter
+    - protogetter
+    - reassign
+    - revive
+    - rowserrcheck
+    - sloglint
+    - spancheck
+    - sqlclosecheck
+    - staticcheck
+    - tagalign
+    - testableexamples
+    - testifylint
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - whitespace
+    - zerologlint
   disable:
-    - ireturn
-    - tagliatelle
-    - dupl
-    - exhaustive
-    - funlen
-    - gci
-    - gochecknoglobals
-    - gocognit
-    - goconst
-    - gocyclo
-    - godot
-    - lll
-    - nestif
-    - nlreturn
-    - wrapcheck
-    - wsl
-    - nakedret
-    - paralleltest
-    - testpackage
-    - varnamelen
-    - exhaustruct
-    - nonamedreturns
-    - forcetypeassert
-    - depguard
-    - mnd
-    - inamedparam
-    - asasalint
-    - err113 # maybe tmp disable
-    - recvcheck # maybe tmp disable
-    - tenv # deprecated
-issues:
-  exclude:
-    - "tag is not aligned, should be:" # this is harder to read
+    # Reported nothing under golangci-lint 1.64.5 but flag unchanged code under
+    # 2.15.0; re-enable together with fixing the call sites.
+    - noctx
+    - prealloc
+    - predeclared
+  settings:
+    cyclop:
+      max-complexity: 42
+    dupl:
+      threshold: 200
+    gocyclo:
+      min-complexity: 42
+    revive:
+      rules:
+        - name: var-naming
+          severity: warning
+          disabled: true
+    # Checks added to these linters since golangci-lint 1.64.5; kept off to
+    # hold `make lint` at the v1 baseline.
+    gosec:
+      excludes: [G704, G115]
+    gocritic:
+      disabled-checks: [deprecatedComment]
+    testifylint:
+      disable: [expected-actual, formatter]
+    staticcheck:
+      checks: ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022", "-QF*"]
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - path: (.+)\.go$
+        text: 'tag is not aligned, should be:' # this is harder to read
+      - linters: [perfsprint]
+        text: 'concat-loop:' # check added since golangci-lint 1.64.5
+      - linters: [staticcheck]
+        text: 'SA1019: (k8s.io/api/core/v1\.|corev1\.)Endpoints is deprecated' # k8s.io/api v0.35 deprecates Endpoints; the API is still served
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  enable:
+    - gofmt
+    - gofumpt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

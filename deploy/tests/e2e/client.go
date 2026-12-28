@@ -185,7 +185,7 @@ func runtimeCommand(command string) (result []byte, err error) {
 	if kindURL == "" {
 		kindURL = "127.0.0.1"
 	}
-	conn, err := net.Dial("tcp", fmt.Sprintf("%s:%d", kindURL, STATS_PORT))
+	conn, err := net.Dial("tcp", net.JoinHostPort(kindURL, strconv.Itoa(STATS_PORT)))
 	if err != nil {
 		return
 	}
